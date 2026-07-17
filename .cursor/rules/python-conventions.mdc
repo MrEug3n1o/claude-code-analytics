@@ -1,0 +1,14 @@
+---
+description: Python conventions for this repo
+globs:
+  - "**/*.py"
+alwaysApply: false
+---
+
+# Python conventions
+
+- Python 3.12+, pydantic v2 models for validation.
+- Use `from __future__ import annotations` in modules with forward refs.
+- Logging via `logging` module in application/infrastructure; Streamlit uses `st.error` / `st.warning` at the UI edge.
+- Tests live under `tests/` and should use small fixtures, not full 2000-session datasets.
+- Prefer explicit `Path` objects for filesystem paths.

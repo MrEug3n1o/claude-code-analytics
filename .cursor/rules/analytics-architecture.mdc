@@ -1,0 +1,19 @@
+---
+description: Architecture and SOLID rules for the Claude Code analytics platform
+globs:
+  - src/**/*.py
+  - sql/**/*.sql
+  - tests/**/*.py
+alwaysApply: true
+---
+
+# Analytics architecture rules
+
+- Keep layers separate: domain (no I/O), application (orchestration), infrastructure (DuckDB/files), presentation (Streamlit).
+- Streamlit pages may only call `AnalyticsService` / shared components — never `DuckDBStore`, readers, or raw SQL.
+- Prefer adding a named method on `AnalyticsService` when a new chart needs data.
+- Ingest must remain idempotent (`reset_tables` then load).
+- Validate inbound telemetry with Pydantic models in `src/infrastructure/validators.py`.
+- Put reusable SQL DDL/views in `sql/schema.sql` and `sql/views.sql`.
+- Do not commit `data/`, `.env`, or DuckDB files.
+- Match existing style: type hints, focused modules, clear error messages at CLI/UI boundaries.
