@@ -1,0 +1,26 @@
+# Data & warehouse
+data/
+*.duckdb
+*.duckdb.wal
+
+# Environment
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Streamlit
+.streamlit/secrets.toml
