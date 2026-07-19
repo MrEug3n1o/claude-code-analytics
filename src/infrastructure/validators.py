@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from pydantic import ValidationError
@@ -15,6 +15,7 @@ logger = logging.getLogger(__name__)
 
 
 def _as_int(value: Any) -> int | None:
+    """Coerce a raw attribute value to int, or None if empty/invalid."""
     if value is None or value == "":
         return None
     try:
@@ -24,6 +25,7 @@ def _as_int(value: Any) -> int | None:
 
 
 def _as_float(value: Any) -> float | None:
+    """Coerce a raw attribute value to float, or None if empty/invalid."""
     if value is None or value == "":
         return None
     try:
@@ -33,6 +35,7 @@ def _as_float(value: Any) -> float | None:
 
 
 def _as_bool(value: Any) -> bool | None:
+    """Coerce a raw attribute value to bool, or None if empty/invalid."""
     if value is None or value == "":
         return None
     if isinstance(value, bool):
@@ -41,6 +44,7 @@ def _as_bool(value: Any) -> bool | None:
 
 
 def parse_employee_row(row: dict[str, str]) -> Employee | None:
+    """Validate one employees CSV row; return None when invalid."""
     try:
         return Employee.model_validate(row)
     except ValidationError as exc:
@@ -55,7 +59,7 @@ def parse_log_event(
     month: int | None = None,
     day: int | None = None,
 ) -> TelemetryEvent | None:
-    """Validate and normalize a single CloudWatch logEvents entry."""
+    """Validate and normalize a single CloudWatch ``logEvents`` entry."""
     try:
         message = log_event.get("message")
         if isinstance(message, str):
@@ -78,9 +82,7 @@ def parse_log_event(
 
         ts = attrs.get("event.timestamp")
         if not ts and log_event.get("timestamp") is not None:
-            ts = datetime.fromtimestamp(
-                int(log_event["timestamp"]) / 1000, tz=timezone.utc
-            )
+            ts = datetime.fromtimestamp(int(log_event["timestamp"]) / 1000, tz=UTC)
 
         decision = attrs.get("decision") or attrs.get("decision_type")
         decision_source = attrs.get("source") or attrs.get("decision_source")
@@ -112,7 +114,9 @@ def parse_log_event(
             success=_as_bool(attrs.get("success")),
             prompt_length=_as_int(attrs.get("prompt_length")),
             error_message=attrs.get("error"),
-            status_code=str(attrs["status_code"]) if attrs.get("status_code") is not None else None,
+            status_code=(
+                str(attrs["status_code"]) if attrs.get("status_code") is not None else None
+            ),
             attempt=_as_int(attrs.get("attempt")),
             tool_result_size_bytes=_as_int(attrs.get("tool_result_size_bytes")),
             year=year,

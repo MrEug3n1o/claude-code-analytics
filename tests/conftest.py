@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
-
 from src.application.ingest import IngestPipeline
 from src.config import Settings
 from src.infrastructure.duckdb_store import DuckDBStore
@@ -20,9 +19,10 @@ def _event_message(
     ts: str,
     session_id: str,
     email: str,
-    extra: dict | None = None,
+    extra: dict[str, str] | None = None,
 ) -> str:
-    attrs = {
+    """Build a JSON message payload for one synthetic logEvents entry."""
+    attrs: dict[str, str] = {
         "event.timestamp": ts,
         "organization.id": "org-1",
         "session.id": session_id,
@@ -62,9 +62,7 @@ def sample_raw_dir(tmp_path: Path) -> Path:
     events = [
         {
             "id": "1",
-            "timestamp": int(
-                datetime(2026, 1, 15, 10, 0, tzinfo=timezone.utc).timestamp() * 1000
-            ),
+            "timestamp": int(datetime(2026, 1, 15, 10, 0, tzinfo=UTC).timestamp() * 1000),
             "message": _event_message(
                 body="claude_code.user_prompt",
                 event_name="user_prompt",
@@ -76,9 +74,7 @@ def sample_raw_dir(tmp_path: Path) -> Path:
         },
         {
             "id": "2",
-            "timestamp": int(
-                datetime(2026, 1, 15, 10, 0, 5, tzinfo=timezone.utc).timestamp() * 1000
-            ),
+            "timestamp": int(datetime(2026, 1, 15, 10, 0, 5, tzinfo=UTC).timestamp() * 1000),
             "message": _event_message(
                 body="claude_code.api_request",
                 event_name="api_request",
@@ -98,9 +94,7 @@ def sample_raw_dir(tmp_path: Path) -> Path:
         },
         {
             "id": "3",
-            "timestamp": int(
-                datetime(2026, 1, 15, 10, 0, 6, tzinfo=timezone.utc).timestamp() * 1000
-            ),
+            "timestamp": int(datetime(2026, 1, 15, 10, 0, 6, tzinfo=UTC).timestamp() * 1000),
             "message": _event_message(
                 body="claude_code.tool_decision",
                 event_name="tool_decision",

@@ -108,7 +108,7 @@ ORDER BY cost DESC;
 
 1. Decide grain (day / session / user / model / tool).
 2. Add or extend a SQL view in `sql/views.sql` if reusable.
-3. Add a named method on `src/application/analytics.py`.
+3. Add a named method on `AnalyticsService` (implement in the matching module under `src/application/analytics/`, then expose via the facade).
 4. Wire a chart on the appropriate persona page under `src/presentation/pages/`.
 5. Add a focused pytest covering the metric with a tiny fixture DB.
 6. Document the metric name in this skill if it becomes a core KPI.

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import streamlit as st
-
 from src.presentation.components import (
     bar_chart,
     get_service,
@@ -34,11 +33,7 @@ with c1:
 with c2:
     if not models.empty:
         models = models.copy()
-        denom = (
-            models["cache_read_tokens"]
-            + models["input_tokens"].clip(lower=0)
-            + 1
-        )
+        denom = models["cache_read_tokens"] + models["input_tokens"].clip(lower=0) + 1
         models["cache_efficiency"] = models["cache_read_tokens"] / denom
         bar_chart(models, "model", "cache_efficiency", "Cache read share by model")
 

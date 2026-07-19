@@ -11,7 +11,7 @@ alwaysApply: true
 
 - Keep layers separate: domain (no I/O), application (orchestration), infrastructure (DuckDB/files), presentation (Streamlit).
 - Streamlit pages may only call `AnalyticsService` / shared components — never `DuckDBStore`, readers, or raw SQL.
-- Prefer adding a named method on `AnalyticsService` when a new chart needs data.
+- Prefer adding a named method on `AnalyticsService` (implemented in focused modules under `src/application/analytics/`) when a new chart needs data.
 - Ingest must remain idempotent (`reset_tables` then load).
 - Validate inbound telemetry with Pydantic models in `src/infrastructure/validators.py`.
 - Put reusable SQL DDL/views in `sql/schema.sql` and `sql/views.sql`.

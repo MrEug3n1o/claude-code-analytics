@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
+from typing import Any
 
 import pandas as pd
 import plotly.express as px
@@ -15,12 +16,14 @@ COLORWAY = ["#1F4E79", "#C45C26", "#2F6F4E", "#5B4B8A", "#8B4513", "#3D7EA6"]
 
 
 def get_service() -> AnalyticsService:
+    """Return a process-scoped ``AnalyticsService`` from Streamlit session state."""
     if "analytics_service" not in st.session_state:
         st.session_state.analytics_service = AnalyticsService()
     return st.session_state.analytics_service
 
 
 def render_sidebar_filters(service: AnalyticsService) -> FilterParams:
+    """Render sidebar date/practice/level filters and return ``FilterParams``."""
     min_date, max_date = service.date_bounds()
     options = service.filter_options()
 
@@ -60,7 +63,8 @@ def render_sidebar_filters(service: AnalyticsService) -> FilterParams:
     )
 
 
-def kpi_row(kpis: dict) -> None:
+def kpi_row(kpis: dict[str, Any]) -> None:
+    """Render the standard eight-KPI metric strip."""
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Active users", f"{int(kpis['active_users']):,}")
     c2.metric("Sessions", f"{int(kpis['session_count']):,}")
@@ -75,12 +79,14 @@ def kpi_row(kpis: dict) -> None:
 
 
 def insight_box(bullets: list[str]) -> None:
+    """Render a markdown bullet list of insight callouts."""
     st.markdown("### Insights")
     for bullet in bullets:
         st.markdown(f"- {bullet}")
 
 
 def line_chart(df: pd.DataFrame, x: str, y: str, title: str) -> None:
+    """Render a Plotly line chart, or an empty-state message."""
     if df.empty:
         st.info("No data for the selected filters.")
         return
@@ -90,6 +96,7 @@ def line_chart(df: pd.DataFrame, x: str, y: str, title: str) -> None:
 
 
 def bar_chart(df: pd.DataFrame, x: str, y: str, title: str, color: str | None = None) -> None:
+    """Render a Plotly bar chart, or an empty-state message."""
     if df.empty:
         st.info("No data for the selected filters.")
         return
@@ -106,6 +113,7 @@ def bar_chart(df: pd.DataFrame, x: str, y: str, title: str, color: str | None = 
 
 
 def pie_chart(df: pd.DataFrame, names: str, values: str, title: str) -> None:
+    """Render a Plotly pie chart, or an empty-state message."""
     if df.empty:
         st.info("No data for the selected filters.")
         return

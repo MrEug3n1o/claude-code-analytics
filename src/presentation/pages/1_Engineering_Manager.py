@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import streamlit as st
-
 from src.presentation.components import (
     bar_chart,
     get_service,

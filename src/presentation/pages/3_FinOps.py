@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import streamlit as st
-
 from src.presentation.components import (
     bar_chart,
     get_service,
@@ -25,7 +24,7 @@ kpi_row(kpis)
 insight_box(service.insight_bullets(filters))
 
 daily = service.daily_usage(filters)
-models = service.cost_by_model(filters)
+models = service.model_mix(filters)
 anomalies = service.cost_anomalies(filters)
 by_practice = service.adoption_by_practice(filters)
 

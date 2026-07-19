@@ -1,5 +1,7 @@
 """Metric contracts shared by analytics services and documentation."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 
 

@@ -12,3 +12,6 @@ alwaysApply: false
 - Logging via `logging` module in application/infrastructure; Streamlit uses `st.error` / `st.warning` at the UI edge.
 - Tests live under `tests/` and should use small fixtures, not full 2000-session datasets.
 - Prefer explicit `Path` objects for filesystem paths.
+- Keep code Ruff-clean (`ruff check .` / `ruff format .`); config lives in `pyproject.toml`.
+- Annotate all public function and method parameters and return types.
+- Use concise Google-style docstrings on public functions and methods.

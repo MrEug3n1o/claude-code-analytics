@@ -21,9 +21,11 @@ class IngestPipeline:
     """Orchestrates idempotent load of telemetry into the warehouse."""
 
     def __init__(self, settings: Settings | None = None) -> None:
+        """Initialize with optional settings override for tests."""
         self.settings = settings or get_settings()
 
     def run(self) -> IngestReport:
+        """Validate raw files, rebuild tables, load data, and apply views."""
         settings = self.settings
         report = IngestReport()
 
@@ -33,9 +35,7 @@ class IngestPipeline:
                 "Generate data first or set RAW_DATA_DIR."
             )
         if not settings.employees_path.exists():
-            raise FileNotFoundError(
-                f"Employees file missing: {settings.employees_path}."
-            )
+            raise FileNotFoundError(f"Employees file missing: {settings.employees_path}.")
 
         report.batches_read = count_batches(settings.telemetry_path)
         employees = read_employees(settings.employees_path)
@@ -72,6 +72,7 @@ class IngestPipeline:
 
 
 def main() -> None:
+    """CLI entrypoint for ``python -m src.application.ingest``."""
     try:
         report = IngestPipeline().run()
     except Exception as exc:  # noqa: BLE001 - CLI boundary

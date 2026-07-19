@@ -1,5 +1,7 @@
 """Application configuration loaded from environment variables."""
 
+from __future__ import annotations
+
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -28,20 +30,25 @@ class Settings(BaseSettings):
 
     @property
     def telemetry_path(self) -> Path:
+        """Path to the raw telemetry JSONL file."""
         return self.raw_data_dir / self.telemetry_file
 
     @property
     def employees_path(self) -> Path:
+        """Path to the employees CSV dimension file."""
         return self.raw_data_dir / self.employees_file
 
     @property
     def schema_sql_path(self) -> Path:
+        """Path to warehouse DDL SQL."""
         return self.project_root / "sql" / "schema.sql"
 
     @property
     def views_sql_path(self) -> Path:
+        """Path to analytical view SQL."""
         return self.project_root / "sql" / "views.sql"
 
 
 def get_settings() -> Settings:
+    """Load settings from environment and optional ``.env`` file."""
     return Settings()

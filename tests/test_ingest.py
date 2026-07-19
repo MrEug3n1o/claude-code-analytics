@@ -20,7 +20,7 @@ def test_ingest_pipeline_idempotent(settings: Settings) -> None:
         settings.schema_sql_path,
         settings.views_sql_path,
     ) as store:
-        count = store.query_scalar("SELECT COUNT(*) FROM events")
+        count = int(store.query_df("SELECT COUNT(*) AS n FROM events").iloc[0]["n"])
         assert count == 3
-        sessions = store.query_scalar("SELECT COUNT(*) FROM v_sessions")
+        sessions = int(store.query_df("SELECT COUNT(*) AS n FROM v_sessions").iloc[0]["n"])
         assert sessions == 1

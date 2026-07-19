@@ -32,6 +32,8 @@ python claude_code_telemetry/generate_fake_data.py \
 
 python -m src.application.ingest
 streamlit run src/presentation/app.py
+ruff check .
+ruff format .
 pytest
 ```
 
@@ -80,8 +82,10 @@ Ask the agent things like: *“Using the telemetry skill, summarize cost by prac
 - [LLM usage](docs/LLM_USAGE.md)
 - [Telemetry generator](claude_code_telemetry/README.md)
 
-## Tests
+## Lint and tests
 
 ```bash
+ruff check .
+ruff format --check .
 pytest -q
 ```

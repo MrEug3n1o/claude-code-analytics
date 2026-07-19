@@ -23,6 +23,8 @@ cp .env.example .env
 python claude_code_telemetry/generate_fake_data.py --output-dir data/raw --num-users 40 --num-sessions 400
 python -m src.application.ingest
 streamlit run src/presentation/app.py
+ruff check .
+ruff format .
 pytest
 ```
 
@@ -31,7 +33,7 @@ pytest
 | Layer | Path | Responsibility |
 |-------|------|----------------|
 | Domain | `src/domain/` | Entities, metric contracts — no I/O |
-| Application | `src/application/` | `IngestPipeline`, `AnalyticsService` |
+| Application | `src/application/` | `IngestPipeline`, `AnalyticsService` (facade over query modules in `analytics/`) |
 | Infrastructure | `src/infrastructure/` | JSONL/CSV readers, validators, DuckDB |
 | Presentation | `src/presentation/` | Streamlit only; call `AnalyticsService` |
 | SQL | `sql/` | Schema + analytical views |
@@ -41,13 +43,14 @@ pytest
 
 ## Implementation rules
 
-1. Small modules with a single responsibility — no god scripts.
-2. All SQL lives in `sql/` or `DuckDBStore` / `AnalyticsService` — not in UI widgets.
+1. Small modules with a single responsibility — no god scripts. Keep metric SQL in focused query modules under `src/application/analytics/`; expose named methods via the `AnalyticsService` facade.
+2. All SQL lives in `sql/` or `DuckDBStore` / analytics query modules — not in UI widgets.
 3. Ingest is idempotent (rebuild tables on each run).
 4. Validate events with Pydantic; count invalid rows in `IngestReport`.
 5. Metrics are named methods on `AnalyticsService` (and documented in the skill).
 6. No secrets in git — use `.env` / `.env.example` only.
-7. Prefer extending `AnalyticsService` over duplicating queries in pages.
+7. Prefer extending `AnalyticsService` (and its query modules) over duplicating queries in pages.
+8. Keep the tree Ruff-clean (`ruff check .`); public functions need type annotations and Google-style docstrings.
 
 ## Dataset facts
 

@@ -32,7 +32,7 @@ def iter_telemetry_batches(path: Path) -> Iterator[dict[str, Any]]:
 
 
 def iter_telemetry_events(path: Path) -> Iterator[tuple[TelemetryEvent | None, bool]]:
-    """Yield (event_or_none, was_valid) for each logEvents entry."""
+    """Yield ``(event_or_none, was_valid)`` for each ``logEvents`` entry."""
     for batch in iter_telemetry_batches(path):
         year = batch.get("year")
         month = batch.get("month")
@@ -58,4 +58,5 @@ def read_employees(path: Path) -> list[Employee]:
 
 
 def count_batches(path: Path) -> int:
+    """Count CloudWatch batches in a telemetry JSONL file (full scan)."""
     return sum(1 for _ in iter_telemetry_batches(path))

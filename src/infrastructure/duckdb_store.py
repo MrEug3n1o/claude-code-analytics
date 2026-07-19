@@ -18,6 +18,7 @@ class DuckDBStore:
     """Persistence adapter for analytics warehouse tables and views."""
 
     def __init__(self, warehouse_path: Path, schema_sql: Path, views_sql: Path) -> None:
+        """Open (or create) a DuckDB warehouse at ``warehouse_path``."""
         self.warehouse_path = warehouse_path
         self.schema_sql = schema_sql
         self.views_sql = views_sql
@@ -25,12 +26,20 @@ class DuckDBStore:
         self._conn = duckdb.connect(str(self.warehouse_path))
 
     def close(self) -> None:
+        """Close the underlying DuckDB connection."""
         self._conn.close()
 
     def __enter__(self) -> DuckDBStore:
+        """Enter the context manager."""
         return self
 
-    def __exit__(self, *args: object) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: object,
+    ) -> None:
+        """Exit the context manager and close the connection."""
         self.close()
 
     def reset_tables(self) -> None:
@@ -40,9 +49,11 @@ class DuckDBStore:
         self._conn.execute(self.schema_sql.read_text(encoding="utf-8"))
 
     def apply_views(self) -> None:
+        """Create or replace analytical views from ``views.sql``."""
         self._conn.execute(self.views_sql.read_text(encoding="utf-8"))
 
     def replace_employees(self, employees: list[Employee]) -> int:
+        """Replace the employees dimension table and return the row count."""
         if not employees:
             self._conn.execute("DELETE FROM employees")
             return 0
@@ -61,6 +72,7 @@ class DuckDBStore:
         return len(employees)
 
     def replace_events(self, events: list[TelemetryEvent]) -> int:
+        """Replace the events fact table and return the row count."""
         if not events:
             self._conn.execute("DELETE FROM events")
             return 0
@@ -120,13 +132,7 @@ class DuckDBStore:
         return len(events)
 
     def query_df(self, sql: str, params: list[Any] | None = None) -> pd.DataFrame:
+        """Execute SQL and return results as a DataFrame."""
         if params:
             return self._conn.execute(sql, params).fetchdf()
         return self._conn.execute(sql).fetchdf()
-
-    def query_scalar(self, sql: str, params: list[Any] | None = None) -> Any:
-        if params:
-            result = self._conn.execute(sql, params).fetchone()
-        else:
-            result = self._conn.execute(sql).fetchone()
-        return result[0] if result else None

@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
-class EventType(str, Enum):
+class EventType(StrEnum):
+    """Supported Claude Code telemetry event body values."""
+
     USER_PROMPT = "claude_code.user_prompt"
     API_REQUEST = "claude_code.api_request"
     TOOL_DECISION = "claude_code.tool_decision"
@@ -71,14 +73,11 @@ class TelemetryEvent(BaseModel):
     @field_validator("event_timestamp", mode="before")
     @classmethod
     def parse_timestamp(cls, value: Any) -> Any:
+        """Normalize ISO-8601 / Zulu timestamps into ``datetime`` values."""
         if isinstance(value, datetime):
             return value
         if isinstance(value, str):
-            # Generator uses millisecond precision with trailing Z
             normalized = value.replace("Z", "+00:00")
-            if "." in normalized:
-                # Ensure fromisoformat can parse fractional seconds
-                return datetime.fromisoformat(normalized)
             return datetime.fromisoformat(normalized)
         return value
 
